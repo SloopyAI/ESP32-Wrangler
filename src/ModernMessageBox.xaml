@@ -1,0 +1,87 @@
+<Window x:Class="ESP32_Wrangler.ModernMessageBox"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Alert" MinWidth="460" MaxWidth="700" MinHeight="260" SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="Transparent" WindowStyle="None" AllowsTransparency="True"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Border BorderBrush="{DynamicResource DialogBorder}" BorderThickness="1" CornerRadius="12" Background="{DynamicResource DialogBg}">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="25" ShadowDepth="4" Opacity="0.3" Color="Black"/>
+        </Border.Effect>
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Success Icon/Header -->
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                <Path x:Name="IconPath" Data="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.58,8.08L11,13.67L7.91,10.59L6.5,12L11,16.5Z" 
+                      Fill="{DynamicResource SuccessBrush}" Width="36" Height="36" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TitleText" Text="Operation Complete" FontSize="18" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMain}"/>
+            </StackPanel>
+
+            <!-- Message Area (Selectable Read-Only TextBox for easy copying) -->
+            <TextBox Grid.Row="1" x:Name="MsgText" TextWrapping="Wrap" FontSize="15" TextBlock.LineHeight="26" TextBlock.LineStackingStrategy="BlockLineHeight" Foreground="{DynamicResource TextMain}" FontWeight="Medium"
+                     Text="The deployment was successful! Your board has been updated." VerticalAlignment="Center" Margin="0,5,0,15"
+                     IsReadOnly="True" BorderThickness="0" Background="Transparent" VerticalScrollBarVisibility="Auto" MaxHeight="480"
+                     SelectionBrush="{DynamicResource AccentBlue}" SelectionOpacity="0.5"/>
+
+            <!-- Footer (optional connection status) -->
+            <TextBlock x:Name="FooterText" Grid.Row="2" FontSize="12" Foreground="{DynamicResource SuccessBrush}" Margin="0,5,0,10" Visibility="Collapsed"
+                       HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+            <!-- Action Buttons -->
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button x:Name="ExtraBtn" Content="CANCEL" Width="100" Height="38" Click="Extra_Click" Margin="0,0,10,0" 
+                        Foreground="{DynamicResource TextMain}" FontWeight="SemiBold" BorderThickness="0" Visibility="Collapsed">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="BtnBorder" Background="{DynamicResource BtnBg}" CornerRadius="19">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource BtnHover}"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <Button x:Name="CancelBtn" Content="CANCEL" Width="100" Height="38" Click="Cancel_Click" Margin="0,0,10,0" 
+                        Foreground="{DynamicResource TextMain}" FontWeight="SemiBold" BorderThickness="0" Visibility="Collapsed">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="BtnBorder" Background="{DynamicResource BtnBg}" CornerRadius="19">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource BtnHover}"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                
+                <Button x:Name="OkBtn" Content="OK" Width="100" Height="38" Click="Ok_Click" IsDefault="True" Foreground="White" FontWeight="Bold" BorderThickness="0">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="BtnBorder" Background="{DynamicResource AccentBlue}" CornerRadius="19">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource AccentBlueHover}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="BtnBorder" Property="Background" Value="#0D47A1"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

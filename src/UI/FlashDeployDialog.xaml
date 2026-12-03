@@ -1,0 +1,150 @@
+<Window x:Class="ESP32_Wrangler.UI.FlashDeployDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Flash Deployment" Width="500" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="Transparent" WindowStyle="None" AllowsTransparency="True"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    
+    <Window.Resources>
+        <Style TargetType="RadioButton" x:Key="CardRadioStyle">
+            <Setter Property="Foreground" Value="{DynamicResource TextMain}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="CardBorder" Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource BorderMain}" BorderThickness="2" CornerRadius="12" Padding="20,24" Margin="0,5">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource CardHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource SelectionText}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    
+    <Border BorderBrush="{DynamicResource BorderMain}" BorderThickness="1" CornerRadius="12" Background="{DynamicResource WindowBg}">
+        <Grid Margin="25">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,25">
+                <TextBlock Text="Select Flash Method" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextMain}"/>
+                <TextBlock Text="Choose how you want to push the firmware to the ESP32 board." FontSize="16" Foreground="{DynamicResource TextMain}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <!-- Cards -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,20">
+                <!-- WiFi Card -->
+                <RadioButton x:Name="RadioWiFi" Style="{DynamicResource CardRadioStyle}" GroupName="FlashMethod" IsChecked="True" Checked="RadioMethod_Checked">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <Image Grid.Column="0" Source="pack://application:,,,/Assets/Images/wifi.png" Width="110" Height="110" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
+                            <TextBlock Text="Over The Air (Wi-Fi)" FontSize="20" FontWeight="Bold" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                            
+                            <StackPanel x:Name="PanelWiFiConnected" Visibility="Collapsed" Margin="0,8,0,0">
+                                <TextBlock x:Name="TxtConnectedIp" Text="Already connected to board:&#x0a;Ready for Flashing to 192.168.1.50" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsChecked, ElementName=RadioWiFi}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource SelectionText}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                            
+                            <StackPanel x:Name="PanelWiFiDisconnected" Visibility="Visible" Margin="0,8,0,0">
+                                <TextBlock Text="Select a discovered board to connect and flash:" FontSize="16" Margin="0,0,0,10" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                                <ComboBox x:Name="CmbDiscoveredBoards" FontSize="16" Padding="8" SelectionChanged="CmbDiscoveredBoards_SelectionChanged" Height="40" Foreground="Black" Background="White">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style TargetType="ComboBoxItem">
+                                            <Setter Property="Foreground" Value="Black"/>
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </RadioButton>
+
+                <!-- USB Card -->
+                <RadioButton x:Name="RadioUSB" Style="{DynamicResource CardRadioStyle}" GroupName="FlashMethod" Checked="RadioMethod_Checked" Margin="0,15,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <Image Grid.Column="0" Source="pack://application:,,,/Assets/Images/usb.png" Width="110" Height="110" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
+                            <TextBlock Text="USB Serial Cable" FontSize="20" FontWeight="Bold" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                            <TextBlock Text="Flash via physical cable. Port auto-discovery will apply." FontSize="16" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                            <TextBlock Text="(Needed for first time board flashing)" FontSize="13" FontStyle="Italic" Opacity="0.8" Margin="0,2,0,0" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                            <CheckBox x:Name="ChkFlashPartitions" IsChecked="False" FontSize="16" Margin="0,14,0,0" Click="ChkFlashPartitions_Click" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}" VerticalContentAlignment="Center">
+                                <TextBlock Text="Also flash the \data folder" Margin="0,-2,0,0"/>
+                            </CheckBox>
+                        </StackPanel>
+                    </Grid>
+                </RadioButton>
+            </StackPanel>
+
+            <!-- Buttons -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+                <Button x:Name="BtnCancel" Content="CANCEL" Width="100" Height="38" FontSize="16" Click="Cancel_Click" Margin="0,0,10,0" Foreground="{DynamicResource TextMain}" FontWeight="SemiBold" BorderThickness="0">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="BtnBorder" Background="{DynamicResource BtnBg}" CornerRadius="19">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource BtnHover}"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                
+                <Button x:Name="BtnProceed" Content="PROCEED" Width="120" Height="38" FontSize="16" Click="Proceed_Click" Foreground="White" FontWeight="Bold" BorderThickness="0" IsEnabled="False">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="BtnBorder" Background="{DynamicResource AccentBlue}" CornerRadius="19">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="BtnBorder" Property="Background" Value="#1565C0"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="BtnBorder" Property="Background" Value="#0D47A1"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="BtnBorder" Property="Background" Value="Gray"/><Setter Property="Opacity" Value="0.5"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

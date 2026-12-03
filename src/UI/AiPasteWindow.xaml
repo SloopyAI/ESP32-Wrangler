@@ -1,0 +1,41 @@
+<Window x:Class="ESP32_Wrangler.UI.AiPasteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AI Documentation Assistant" Height="330" Width="600"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource WindowBg}"
+        BorderBrush="{DynamicResource BorderMain}" BorderThickness="1"
+        WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True">
+    
+    <Border BorderBrush="{DynamicResource DialogBorder}" BorderThickness="1.5" CornerRadius="12" Background="{DynamicResource DialogBg}">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity="0.5" Color="Black"/>
+        </Border.Effect>
+        <Grid Margin="30">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="AI Documentation Stage" FontSize="26" FontWeight="Black" Foreground="{DynamicResource DialogTitleBrush}" Margin="0,0,0,15"/>
+            
+            <TextBlock Grid.Row="1" TextWrapping="Wrap" Foreground="{DynamicResource TextMain}" FontSize="17" LineHeight="26" Margin="0,0,0,20">
+                The AI prompt has been copied to your clipboard. 
+                <LineBreak/>1. Paste the prompt into your agentic AI tool of choice.
+                <LineBreak/>2. <Bold>Wait</Bold> for the AI to update your documentation markdown file.
+                <LineBreak/>3. Once the AI is finished, click <Bold>OK</Bold> below to build the bundle.
+            </TextBlock>
+
+            <TextBlock Grid.Row="2" Text="This app will read the updated project description directly from your temp folder." 
+                       Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Top" Margin="0,5,0,15"/>
+
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button x:Name="CancelBtn" Content="Cancel" Style="{StaticResource GrayButton}" Click="CancelBtn_Click" Margin="0,0,15,0" Width="120" Height="40"/>
+                <Button x:Name="OkBtn" Content="OK - Build ZIP" Style="{StaticResource SuccessButton}" Click="OkBtn_Click" Width="150" Height="40"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>
+
+

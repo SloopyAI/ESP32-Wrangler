@@ -1,0 +1,79 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!-- LIGHT THEME BRUSHES -->
+    <SolidColorBrush x:Key="WindowBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PanelBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SecurityCardBg" Color="#F5F5F5" />
+    <SolidColorBrush x:Key="HeaderBg" Color="#F0F0F0" />
+    <SolidColorBrush x:Key="DarkMenuBg" Color="#E8E8E8" />
+    <SolidColorBrush x:Key="BorderMain" Color="#999999" />
+    <SolidColorBrush x:Key="ScrollBarThumbBg" Color="#999999" />
+    <SolidColorBrush x:Key="TableBorder" Color="#B0B0B0" />
+    <SolidColorBrush x:Key="CheckerboardPrimary" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CheckerboardSecondary" Color="#D8D8D8" />
+    <SolidColorBrush x:Key="DialogBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DialogBorder" Color="#CCCCCC" />
+    <SolidColorBrush x:Key="DialogTitleBrush" Color="#007ACC" />
+
+    <SolidColorBrush x:Key="TextMain" Color="#000000" />
+    <SolidColorBrush x:Key="TextSub" Color="#444444" />
+    
+    <SolidColorBrush x:Key="BtnBg" Color="#C8C8C8" />
+    <SolidColorBrush x:Key="BtnHover" Color="#B0B0B0" />
+    <SolidColorBrush x:Key="AccentBlue" Color="#007ACC" />
+    <SolidColorBrush x:Key="AccentBlueHover" Color="#1E88E5" />
+
+    <!-- Top Row Specific Controls -->
+    <SolidColorBrush x:Key="TopBarControlBg" Color="#DCDCDC" />
+    <SolidColorBrush x:Key="TopBarControlFg" Color="#000000" />
+    <SolidColorBrush x:Key="TopBarControlBorder" Color="#707070" />
+    <SolidColorBrush x:Key="TopBarComboBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TopBarComboFg" Color="#000000" />
+
+    <!-- Semantic Brushes (For Status Indicators/Text) -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#2E7D32" /> <!-- Rich Green for Text -->
+    <SolidColorBrush x:Key="DangerBrush" Color="#C0392B" />  <!-- Dark Red for Text -->
+
+    <!-- Status Background Brushes (For Buttons) -->
+    <SolidColorBrush x:Key="SuccessBg" Color="#A5D6A7" />    <!-- Pastel Green -->
+    <SolidColorBrush x:Key="SuccessBgHover" Color="#81C784" />
+    <SolidColorBrush x:Key="DangerBg" Color="#FF8282" />     <!-- A tiny bit more red -->
+    <SolidColorBrush x:Key="DangerBgHover" Color="#E57373" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFE0B2" /> <!-- Light Orange -->
+    <SolidColorBrush x:Key="AccentGold" Color="#7A6000" />   <!-- Dark Gold for legibility -->
+    <SolidColorBrush x:Key="AccentCyan" Color="#006064" />   <!-- Deep Teal -->
+    <SolidColorBrush x:Key="WarningBg" Color="#FFEBEE" />    <!-- Light Red Warning Bg -->
+    <SolidColorBrush x:Key="WarningText" Color="#B71C1C" />  <!-- Dark Red Warning Text -->
+
+    <SolidColorBrush x:Key="SelectionBg" Color="#CCE8FF" />
+    <SolidColorBrush x:Key="CardHover" Color="#F5F5F5" />
+    <SolidColorBrush x:Key="SelectionBgHover" Color="#E5F3FF" />
+    <SolidColorBrush x:Key="SelectionBgInactive" Color="#F0F0F0" />
+    <SolidColorBrush x:Key="SelectionText" Color="#000000" />
+    <SolidColorBrush x:Key="ConsoleBg" Color="#FDFDFD" />
+    <SolidColorBrush x:Key="ConsoleFg" Color="#000000" />
+    
+    <!-- Console Action Panel (Enhanced Visibility) -->
+    <SolidColorBrush x:Key="ConsoleActionPanelBg" Color="#DDE4ED" />
+    <SolidColorBrush x:Key="ConsoleActionPanelBorder" Color="#879DB7" />
+
+    <!-- ANSI Console Palette (Light Theme - High Contrast) -->
+    <SolidColorBrush x:Key="AnsiBlack" Color="#000000" />
+    <SolidColorBrush x:Key="AnsiRed" Color="#C62828" />
+    <SolidColorBrush x:Key="AnsiGreen" Color="#2E7D32" />
+    <SolidColorBrush x:Key="AnsiYellow" Color="#E65100" /> <!-- Darker Gold/Orange -->
+    <SolidColorBrush x:Key="AnsiBlue" Color="#1565C0" />
+    <SolidColorBrush x:Key="AnsiMagenta" Color="#6A1B9A" />
+    <SolidColorBrush x:Key="AnsiCyan" Color="#00838F" />
+    <SolidColorBrush x:Key="AnsiWhite" Color="#000000" />  <!-- Pure Black for Light Theme -->
+
+    <SolidColorBrush x:Key="AnsiBrightBlack" Color="#DDDDDD" />
+    <SolidColorBrush x:Key="AnsiBrightRed" Color="#B71C1C" />
+    <SolidColorBrush x:Key="AnsiBrightGreen" Color="#2E7D32" />
+    <SolidColorBrush x:Key="AnsiBrightYellow" Color="#FBC02D" />
+    <SolidColorBrush x:Key="AnsiBrightBlue" Color="#42A5F5" />
+    <SolidColorBrush x:Key="AnsiBrightMagenta" Color="#AB47BC" />
+    <SolidColorBrush x:Key="AnsiBrightCyan" Color="#0097A7" /> <!-- Deeper Cyan for Light Theme -->
+    <SolidColorBrush x:Key="AnsiBrightWhite" Color="#FFFFFF" /> <!-- Maintain White for tags/highlights -->
+</ResourceDictionary>

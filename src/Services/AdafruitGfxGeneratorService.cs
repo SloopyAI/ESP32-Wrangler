@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace ESP32_Wrangler.Services
+{
+    public class AdafruitGfxGeneratorOptions
+    {
+        public string VariableName { get; set; } = "myFont";
+        public bool SplitBitmapFile { get; set; } = false;
+        public bool IncludeComments { get; set; } = true;
+    }
+
+    public class AdafruitGfxGeneratorResult
+    {
+        public string HeaderPath { get; set; } = "";
+        public string? SourcePath { get; set; }
+        public int GlyphCount { get; set; }
+        public long TotalBytes { get; set; }
+        public List<string> Warnings { get; set; } = new();
+    }
+
+    public static class AdafruitGfxGeneratorService
+    {
+        public static async Task<AdafruitGfxGeneratorResult> GenerateAsync(
+            string fontFilePath,
+            int fontSizePixels,
+            List<int> unicodes,
+            string targetHeaderPath,
+            FontStyle fontStyle,
+            FontWeight fontWeight,
+            AdafruitGfxGeneratorOptions options)
+        {
+            var result = new AdafruitGfxGeneratorResult
+            {
+                HeaderPath = targetHeaderPath
+            };
+
+            await Task.Run(() =>
+            {
+                var selectedUnicodeSet = new HashSet<int>(unicodes.Where(u => u >= 0 && u <= 0xFFFF));
+
+                if (selectedUnicodeSet.Count == 0)
+                {
+                    throw new InvalidOperationException("No valid glyphs selected for Adafruit GFX font generation.");
+                }
+
+                int firstCode = selectedUnicodeSet.Min();
+                int lastCode = selectedUnicodeSet.Max();
+
+                if (lastCode > 255)
+                {
+                    result.Warnings.Add($"Adafruit GFX font structure uses uint8_t indices (0 to 255 limit). Characters above U+00FF (selected max: U+{lastCode:X4}) cannot be stored.");
+                }
+
+                using var rasterizer = new FreeTypeGlyphRasterizer(fontFilePath, fontSizePixels, firstCode, lastCode, fontStyle, fontWeight);
+
+                var bitmapBytes = new List<byte>();
+                var glyphList = new List<(int uni, uint offset, byte w, byte h, byte xAdv, sbyte xOff, sbyte yOff)>();
+
+                uint currentOffset = 0;
+                int maxYAdvance = rasterizer.YAdvance;
+
+                for (int codePoint = firstCode; codePoint <= lastCode; codePoint++)
+                {
+                    if (!selectedUnicodeSet.Contains(codePoint))
+                    {
+                        // Fill unselected character gap between firstCode and lastCode for direct Adafruit array indexing (c - first)
+                        glyphList.Add((codePoint, currentOffset, 0, 0, (byte)(fontSizePixels / 2), 0, 0));
+                        continue;
+                    }
+
+                    var (w, h, xOff, yOff, xAdv, pixels) = rasterizer.RenderGlyph((char)codePoint);
+
+                    if (w == 0 && h == 0 && pixels.Length == 0)
+                    {
+                        glyphList.Add((codePoint, currentOffset, 0, 0, (byte)xAdv, 0, 0));
+                        continue;
+                    }
+
+                    // Pack 1-bit MSB-first continuous stream
+                    var packedBits = PackMonochromeBits(w, h, pixels);
+                    uint packedLen = (uint)packedBits.Length;
+
+                    glyphList.Add((
+                        codePoint,
+                        currentOffset,
+                        (byte)w,
+                        (byte)h,
+                        (byte)xAdv,
+                        (sbyte)xOff,
+                        (sbyte)yOff
+                    ));
+
+                    bitmapBytes.AddRange(packedBits);
+                    currentOffset += packedLen;
+                }
+
+                int emptyCount = glyphList.Count(g => g.w == 0 && g.h == 0);
+                if (emptyCount > 0 && emptyCount >= glyphList.Count * 0.5)
+                {
+                    result.Warnings.Add($"Warning: {emptyCount} out of {glyphList.Count} selected characters contain no bitmap glyph data. Allowed unicode range for Adafruit GFX is 0x20 to 0xFF.");
+                }
+
+                string fontName = Path.GetFileNameWithoutExtension(targetHeaderPath);
+                string varName = string.IsNullOrWhiteSpace(options.VariableName) ? fontName : options.VariableName.Trim();
+
+                var headerSb = new StringBuilder();
+                headerSb.AppendLine("#ifndef _" + fontName.ToUpper() + "_H_");
+                headerSb.AppendLine("#define _" + fontName.ToUpper() + "_H_");
+                headerSb.AppendLine("#include <Adafruit_GFX.h>");
+                headerSb.AppendLine();
+
+                if (options.IncludeComments)
+                {
+                    headerSb.AppendLine($"// Generated by ESP32 Wrangler Font Generator");
+                    headerSb.AppendLine($"// Font: {Path.GetFileName(fontFilePath)}, Size: {fontSizePixels}pt");
+                    headerSb.AppendLine($"// Glyphs: {glyphList.Count} (U+{firstCode:X4} to U+{lastCode:X4})");
+                    headerSb.AppendLine();
+                }
+
+                // Bitmaps array
+                headerSb.AppendLine($"const uint8_t {varName}Bitmaps[] PROGMEM = {{");
+                for (int i = 0; i < bitmapBytes.Count; i++)
+                {
+                    if (i % 12 == 0) headerSb.Append("  ");
+                    headerSb.Append($"0x{bitmapBytes[i]:X2}");
+                    if (i < bitmapBytes.Count - 1) headerSb.Append(", ");
+                    if ((i + 1) % 12 == 0 || i == bitmapBytes.Count - 1) headerSb.AppendLine();
+                }
+                headerSb.AppendLine("};");
+                headerSb.AppendLine();
+
+                // Glyphs array
+                headerSb.AppendLine($"const GFXglyph {varName}Glyphs[] PROGMEM = {{");
+                for (int i = 0; i < glyphList.Count; i++)
+                {
+                    var g = glyphList[i];
+                    string charDisplay = (char)g.uni switch
+                    {
+                        '\\' => "\\\\",
+                        '\'' => "\\'",
+                        '\n' => "\\n",
+                        '\r' => "\\r",
+                        '\t' => "\\t",
+                        char c when char.IsControl(c) || c < 32 || (c >= 127 && c <= 159) => $"U+{g.uni:X4}",
+                        char c => c.ToString()
+                    };
+                    string comment = options.IncludeComments ? $" // '{charDisplay}'" : "";
+                    headerSb.AppendLine($"  {{ {g.offset,5}, {g.w,3}, {g.h,3}, {g.xAdv,3}, {g.xOff,4}, {g.yOff,4} }}{((i < glyphList.Count - 1) ? "," : "")}{comment}");
+                }
+                headerSb.AppendLine("};");
+                headerSb.AppendLine();
+
+                // GFXfont struct
+                headerSb.AppendLine($"const GFXfont {varName} PROGMEM = {{");
+                headerSb.AppendLine($"  (uint8_t *){varName}Bitmaps,");
+                headerSb.AppendLine($"  (GFXglyph *){varName}Glyphs,");
+                headerSb.AppendLine($"  0x{firstCode:X2}, 0x{lastCode:X2}, {maxYAdvance}");
+                headerSb.AppendLine("};");
+                headerSb.AppendLine();
+                headerSb.AppendLine("#endif // _" + fontName.ToUpper() + "_H_");
+
+                File.WriteAllText(targetHeaderPath, headerSb.ToString());
+
+                result.GlyphCount = glyphList.Count;
+                result.TotalBytes = new FileInfo(targetHeaderPath).Length;
+            });
+
+            return result;
+        }
+
+        private static byte[] PackMonochromeBits(int width, int height, byte[] pixels)
+        {
+            if (width <= 0 || height <= 0) return Array.Empty<byte>();
+
+            int totalBits = width * height;
+            int totalBytes = (totalBits + 7) / 8;
+            byte[] packed = new byte[totalBytes];
+
+            int bitIndex = 0;
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    byte pixel = pixels[y * width + x];
+                    if (pixel > 0)
+                    {
+                        int byteIdx = bitIndex >> 3;
+                        int bitOffset = 7 - (bitIndex & 7);
+                        packed[byteIdx] |= (byte)(1 << bitOffset);
+                    }
+                    bitIndex++;
+                }
+            }
+
+            return packed;
+        }
+    }
+}

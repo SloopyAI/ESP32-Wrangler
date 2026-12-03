@@ -1,0 +1,45 @@
+<Window x:Class="ESP32_Wrangler.NetworkSelector"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Network Interface Selector" Height="350" Width="550"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource TextMain}" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="13" ResizeMode="NoResize"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Select Interface the ESP32 is connected to" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextMain}" Margin="0,0,0,5"/>
+        <TextBlock Grid.Row="1" Text="Choose the network adapter where your hardware or simulator is active." FontSize="14" Foreground="{DynamicResource TextMain}" Margin="0,0,0,20"/>
+
+        <ScrollViewer Grid.Row="2" Background="{DynamicResource PanelBg}" Padding="10" BorderBrush="{DynamicResource BorderMain}" BorderThickness="1">
+            <StackPanel x:Name="InterfaceList">
+                <!-- RadioButtons will be added here via code -->
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Exit" Width="80" Height="32" Margin="0,0,10,0" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource TextMain}" BorderThickness="0" Click="Exit_Click"/>
+            <Button Content="Connect" Width="100" Height="32" Background="{DynamicResource AccentBlue}" Foreground="White" BorderThickness="0" FontWeight="SemiBold" Click="Connect_Click">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>

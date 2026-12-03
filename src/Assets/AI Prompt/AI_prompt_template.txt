@@ -1,0 +1,11 @@
+Please perform a deep architectural and logical analysis of the ESP32 project located at:
+"{{PROJECT_PATH}}"
+
+I need you to generate a "Detailed Project Description" based on your findings in the source code (logic, UI structure, networking, and sensor handling).
+
+Once you have the analysis:
+1. Read the existing staging file at: "{{STAGING_PATH}}"
+2. Write your findings ONLY back to that same file under the project description section.
+3. Do NOT duplicate any information (features, technical specs, or summaries) that is already present in the existing file. Focus on adding fresh technical depth and insights you discovered that are currently missing. Do NOT use icons in the headers
+
+Focus more on what the purpose of the program is, rather than concentrate on the OTA code update Server.
