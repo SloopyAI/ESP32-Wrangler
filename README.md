@@ -45,7 +45,7 @@
 > USB** (tick **Use USB for flashing**). Once Wrangler's OTA-enabled firmware is on the board, you can connect and
 > flash wirelessly over Wi-Fi.
 
-The **Auto Patch** tab inserts snippets of code into your ESP32 project source so it can be compiled and flashed and  auto-discovered on your local network using **mDNS**: (If you dont want to auto patch one of your own projects, you could usb flash one of the bridgeToOTA bundle firmwares from the gallery tab)
+The **Auto Patch** tab inserts snippets of code into your ESP32 project source so it can be compiled to make it Wrangler compatible. Once it compiles it can be flashed and  auto-discovered on your local network using **mDNS** initernally. (If you dont want to auto patch one of your own projects, you could usb flash one of the bridgeToOTA bundle firmwares from the gallery tab)
 
 - **Single Board Online:** If Wrangler App. finds only **one** Wrangler-enabled ESP32 on the network, it
   **automatically connects** to that board.
@@ -61,7 +61,7 @@ The **Gallery** tab is a project hub and showcase for your ESP32 projects. It al
 <img src="Docs/Gallery.jpg" alt="ESP32 Wrangler Main Window" width="50%" />
 
 ### What you can do here:
-- **Browse Projects & Bundles:** View saved PlatformIO projects and firmware bundles with thumbnails and descriptions.
+- **Browse Projects & Bundles:** View saved PlatformIO projects and firmware bundles with thumbnails/videos and descriptions.
 - **To See project managment options:** Right click on the image/video region of the panel to see context menu, then select either extract source code, view documentation md file, open bundle as a zip file, or delete the project
 - **To See Programming options:** Left click on the Deploy Project button, this offers 3 options, flash the firmware, flash the data files to LittleFS or do both actions.
 
@@ -116,12 +116,11 @@ The **LittleFS / SD Card** tab is a dual-pane file manager for transferring file
 #### Video Processor
 <img src="Docs/VideoProc.jpg" alt="Video Processor Window" width="50%" />
 
-- An ESP32 cannot realistically decode and display a full MP4 video file, so this tool uses `ffmpeg` to trim,
-  resize, adjust frame rate, and transcode video clips (such as MP4s) down into a simpler, lightweight **AVI** format
-  that an ESP32 can handle.
+- An ESP32 cannot realistically decode and display a full MP4 video file, so this tool uses `ffmpeg` to trim, resize, adjust frame rate, and transcode video clips (such as MP4s) down into a simpler, lightweight **AVI** format that an ESP32 can handle.
 
 #### Audio Processor
 <img src="Docs/Audio.jpg" alt="Audio Processor Window" width="50%" />
+
 - Transcode between audio formats and resample audio files (such as WAV and MP3) for ESP32 I2S/DAC playback.
 
 #### C++ Header Export
@@ -136,29 +135,32 @@ The **LittleFS / SD Card** tab is a dual-pane file manager for transferring file
 ## 4. Bundle Builder
 
 The **Bundle Builder** tab lets you package a complete ESP32 release into a single portable `.zip` bundle containing
-compiled firmware, LittleFS/SD assets, partition tables, and notes.
+compiled firmware, LittleFS assets, partition tables, project documentation notes and any other arbitrary files the user wants to save.
 
 ### What You Do:
 - **Browse Project:** Click **Browse Project** and select your PlatformIO project folder (the folder where
   `platformio.ini` lives).
 - **Add Project Media (Optional):** Drag and drop an image or video illustrating your specific project.
-- **Include Extra Files (Optional):** Attach any extra user-selected files you want included in the bundle (for
-  example, datasheets, wiring diagrams, etc).
-- **Add AI Project Description (Optional):** Optionally let the tool add an externally AI-generated project
-  description text block. The tool itself can add quite a few project details (best suited for Lovyan project) but it cant add project explanation text without an external AI tool.
+- **Include Extra Files (Optional):** Attach any extra user-selected files you want included in the bundle (for example, datasheets, wiring diagrams, etc).
+
+- **Add AI Project Description (Optional):** Optionally include an externally AI-generated project description.
+  While Wrangler can automatically extract many technical details on its own (best suited for LovyanGFX projects), it relies on an external AI tool for a full written explanation of what the project does. Wrangler makes this workflow quick and easy: it copies a project-specific prompt straight to your clipboard so you can paste it into an external AI tool (such as OpenCode). The prompt also tells the AI tool the exact file path to write its output to, allowing Wrangler to automatically pick it up and append it to your project's auto generatred notes. Once the AI tool finishes writing the file, just switch back to Wrangler and click **OK** to complete the bundle `.zip` with full documentation, including the AI write-up.
+  You can also easily customize the AI prompt template if you want to tweak what Wrangler copies to the
+  clipboard.
 
 ### What Bundle Builder Packages Automatically:
 You don't need to hunt down build outputs manually — Bundle Builder automatically finds and packages them into a
 single `.zip` bundle:
 - **Compiled Binaries:** `firmware.bin` and `partitions.bin`.
 - **Source & Data:** Your project source code and `data` folder (LittleFS assets).
-- **Bundle Docs & User Selected Files:** Any user selected files e.g. datasheets, and project documentation notes Wrangler added.
+- **Bundle Documentation:** The notes.md file that Wrangler builds for you.
+- **User Selected Files:** Optional: Any user selected files e.g. datasheets you may want to save for easy finding in future.
 
 ---
 
 ## 5. Auto Patch
 
-The **Auto Patch** tab automatically injects several small code snippets into your existing PlatformIO C++ project so your firmware supports wireless file transfer, OTA console logging, and crash reporting.
+The **Auto Patch** tab automatically injects several small code snippets into your existing PlatformIO C++ project so your firmware is Wrangler compatible. E.g. it supports wireless file transfer, OTA console logging, and crash reporting.
 
 <img src="Docs/AutoPatch.jpg" alt="Auto Patch Tab" width="50%" />
 
@@ -218,7 +220,7 @@ The **Font Tools** tab provides two sub-tabs for inspecting existing embedded fo
 ## 7. Partitions
 
 PlatformIO has a large number of partition definition files, which are hard to remember all the details
-The is tab has a drop down that lists them all that are suitble for the board connected too. It allows you to see what partition is in use and a selection of other ones you could use. It shows a nice visual map so the layout is easy to understand
+The is tab has a drop down that lists them all that are suitble for the connected board. It allows you to see what partition is in use and a selection of other ones you could use. It shows a visual map so the layout is easy to understand
 
 The **Partitions** tab lets you view, inspect, and customize your ESP32 flash partition layout.
 

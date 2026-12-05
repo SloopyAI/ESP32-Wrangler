@@ -18,7 +18,7 @@ namespace ESP32_Wrangler
             
             // Configure FFMpegCore
             FFMpegCore.GlobalFFOptions.Configure(new FFMpegCore.FFOptions {
-                BinaryFolder = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ffmpeg")
+                BinaryFolder = Services.FfmpegLocator.ResolveBinaryFolder()
             });
         }
 

@@ -279,7 +279,7 @@ namespace ESP32_Wrangler
                     int fallbackChannels = 0;
                     using (var proc = new System.Diagnostics.Process())
                     {
-                        proc.StartInfo.FileName = "ffmpeg\\ffprobe.exe";
+                        proc.StartInfo.FileName = Services.FfmpegLocator.ResolveExe("ffprobe.exe") ?? "ffprobe.exe";
                         proc.StartInfo.Arguments = $"-v error -f {ext} -show_entries stream=channels -of default=noprint_wrappers=1:nokey=1 \"{_sourcePath}\"";
                         proc.StartInfo.UseShellExecute = false;
                         proc.StartInfo.RedirectStandardOutput = true;
@@ -309,7 +309,7 @@ namespace ESP32_Wrangler
                         string outputVid = "";
                         using (var procVid = new System.Diagnostics.Process())
                         {
-                            procVid.StartInfo.FileName = "ffmpeg\\ffprobe.exe";
+                            procVid.StartInfo.FileName = Services.FfmpegLocator.ResolveExe("ffprobe.exe") ?? "ffprobe.exe";
                             procVid.StartInfo.Arguments = $"-v error -f {ext} -show_entries stream=codec_type -of default=noprint_wrappers=1:nokey=1 \"{_sourcePath}\"";
                             procVid.StartInfo.UseShellExecute = false;
                             procVid.StartInfo.RedirectStandardOutput = true;
@@ -338,7 +338,7 @@ namespace ESP32_Wrangler
                         string outputSr = "";
                         using (var procSr = new System.Diagnostics.Process())
                         {
-                            procSr.StartInfo.FileName = "ffmpeg\\ffprobe.exe";
+                            procSr.StartInfo.FileName = Services.FfmpegLocator.ResolveExe("ffprobe.exe") ?? "ffprobe.exe";
                             procSr.StartInfo.Arguments = $"-v error -f {ext} -show_entries stream=sample_rate -of default=noprint_wrappers=1:nokey=1 \"{_sourcePath}\"";
                             procSr.StartInfo.UseShellExecute = false;
                             procSr.StartInfo.RedirectStandardOutput = true;
@@ -362,7 +362,7 @@ namespace ESP32_Wrangler
                         string outputBr = "";
                         using (var procBr = new System.Diagnostics.Process())
                         {
-                            procBr.StartInfo.FileName = "ffmpeg\\ffprobe.exe";
+                            procBr.StartInfo.FileName = Services.FfmpegLocator.ResolveExe("ffprobe.exe") ?? "ffprobe.exe";
                             procBr.StartInfo.Arguments = $"-v error -f {ext} -show_entries format=bit_rate -of default=noprint_wrappers=1:nokey=1 \"{_sourcePath}\"";
                             procBr.StartInfo.UseShellExecute = false;
                             procBr.StartInfo.RedirectStandardOutput = true;

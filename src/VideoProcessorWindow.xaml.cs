@@ -274,13 +274,8 @@ namespace ESP32_Wrangler
         {
             try
             {
-                string ffprobePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ffmpeg", "ffprobe.exe");
-                if (!File.Exists(ffprobePath))
-                {
-                    ffprobePath = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "ffmpeg", "ffprobe.exe"));
-                }
-
-                if (!File.Exists(ffprobePath) || !File.Exists(_sourcePath)) return;
+                string? ffprobePath = Services.FfmpegLocator.ResolveExe("ffprobe.exe");
+                if (string.IsNullOrEmpty(ffprobePath) || !File.Exists(_sourcePath)) return;
 
                 var psi = new ProcessStartInfo
                 {
@@ -1154,13 +1149,8 @@ namespace ESP32_Wrangler
                 TransferStatusText.Text = "Waiting for conversion to complete...";
             }
 
-            string ffmpegPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ffmpeg", "ffmpeg.exe");
-            if (!File.Exists(ffmpegPath))
-            {
-                ffmpegPath = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "ffmpeg", "ffmpeg.exe"));
-            }
-
-            if (!File.Exists(ffmpegPath))
+            string? ffmpegPath = Services.FfmpegLocator.ResolveExe("ffmpeg.exe");
+            if (string.IsNullOrEmpty(ffmpegPath))
             {
                 ModernMessageBox.Show(this, "ffmpeg.exe was not found.", "FFmpeg Missing", ModernMessageBox.IconType.Error);
                 ProgressOverlay.Visibility = Visibility.Collapsed;

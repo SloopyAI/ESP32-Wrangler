@@ -42,15 +42,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\ffmpeg\ffmpeg.exe" Link="ffmpeg\ffmpeg.exe">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="..\ffmpeg\ffprobe.exe" Link="ffmpeg\ffprobe.exe">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="FFMpegCore" Version="5.4.0" />
     <PackageReference Include="FreeTypeSharp" Version="3.0.0" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />

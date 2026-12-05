@@ -11,7 +11,7 @@ namespace ESP32_Wrangler.UI
 {
     public static class MarkDownRenderer
     {
-        public static FlowDocument Render(string markdownText, string basePath = "")
+        public static FlowDocument Render(string markdownText, string basePath = "", Func<string, Stream?>? imageResolver = null)
         {
             var doc = new FlowDocument
             {
@@ -63,6 +63,19 @@ namespace ESP32_Wrangler.UI
 
                 if (string.IsNullOrWhiteSpace(trimmed))
                 {
+                    if (currentList != null)
+                    {
+                        bool nextIsListItem = false;
+                        for (int j = i + 1; j < lines.Length; j++)
+                        {
+                            string nextTrimmed = lines[j].Trim();
+                            if (string.IsNullOrWhiteSpace(nextTrimmed)) continue;
+                            nextIsListItem = nextTrimmed.StartsWith("- ") || nextTrimmed.StartsWith("* ");
+                            break;
+                        }
+                        if (nextIsListItem) continue;
+                    }
+
                     currentList = null;
                     // Draw a smaller gap for empty lines (compact mode)
                     doc.Blocks.Add(new Paragraph(new Run("")) { Margin = new Thickness(0, 2, 0, 2), FontSize = 4 });
@@ -75,21 +88,44 @@ namespace ESP32_Wrangler.UI
                 {
                     currentList = null;
                     string altText = imgMatch.Groups[1].Value;
-                    string path = Uri.UnescapeDataString(imgMatch.Groups[2].Value);
+                    string rawPath = Uri.UnescapeDataString(imgMatch.Groups[2].Value);
+                    string path = rawPath;
                     
                     try {
                         if (!Path.IsPathRooted(path) && !string.IsNullOrEmpty(basePath))
                             path = Path.Combine(basePath, path);
 
+                        System.Windows.Media.Imaging.BitmapImage? bitmap = null;
+
                         if (File.Exists(path))
                         {
-                            var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                            bitmap = new System.Windows.Media.Imaging.BitmapImage();
                             bitmap.BeginInit();
                             bitmap.UriSource = new Uri(path, UriKind.Absolute);
                             bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
                             bitmap.EndInit();
                             bitmap.Freeze();
+                        }
+                        else if (imageResolver != null)
+                        {
+                            using var resolvedStream = imageResolver(rawPath);
+                            if (resolvedStream != null)
+                            {
+                                using var ms = new MemoryStream();
+                                resolvedStream.CopyTo(ms);
+                                ms.Position = 0;
 
+                                bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                                bitmap.BeginInit();
+                                bitmap.StreamSource = ms;
+                                bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                                bitmap.EndInit();
+                                bitmap.Freeze();
+                            }
+                        }
+
+                        if (bitmap != null)
+                        {
                             bool isIcon = altText.Equals("Project Icon", StringComparison.OrdinalIgnoreCase);
                             var img = new System.Windows.Controls.Image { 
                                 Source = bitmap, 
@@ -182,11 +218,11 @@ namespace ESP32_Wrangler.UI
                 {
                     if (currentList == null)
                     {
-                        currentList = new List { Padding = new Thickness(20, 0, 0, 0) };
+                        currentList = new List { Padding = new Thickness(20, 0, 0, 0), Margin = new Thickness(0, 2, 0, 8) };
                         doc.Blocks.Add(currentList);
                     }
-                    var item = new ListItem();
-                    var p = new Paragraph();
+                    var item = new ListItem { Margin = new Thickness(0, 0, 0, 10) };
+                    var p = new Paragraph { Margin = new Thickness(0) };
                     p.Inlines.AddRange(ParseInline(trimmed.Substring(2)));
                     item.Blocks.Add(p);
                     currentList.ListItems.Add(item);

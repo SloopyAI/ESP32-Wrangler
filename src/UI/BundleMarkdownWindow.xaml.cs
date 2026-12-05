@@ -67,7 +67,22 @@ namespace ESP32_Wrangler.UI
                 if (string.IsNullOrEmpty(markdown))
                     markdown = "# No Documentation Found\r\nThis bundle does not contain a `notes.md` file in the root.";
 
-                DocViewer.Document = MarkDownRenderer.Render(markdown, doc.TempFolder);
+                if (!string.IsNullOrEmpty(bundle.ZipPath) && File.Exists(bundle.ZipPath))
+                {
+                    using var fs = new FileStream(bundle.ZipPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    using var archive = new ZipArchive(fs, ZipArchiveMode.Read);
+                    DocViewer.Document = MarkDownRenderer.Render(markdown, doc.TempFolder, relPath =>
+                    {
+                        string normalized = relPath.Replace('\\', '/').TrimStart('.', '/');
+                        var entry = archive.Entries.FirstOrDefault(e =>
+                            e.FullName.Replace('\\', '/').Equals(normalized, StringComparison.OrdinalIgnoreCase));
+                        return entry?.Open();
+                    });
+                }
+                else
+                {
+                    DocViewer.Document = MarkDownRenderer.Render(markdown, doc.TempFolder);
+                }
                 DocViewer.PreviewMouseWheel += DocViewer_PreviewMouseWheel;
                 
                 // Cleanup temp dir on close
