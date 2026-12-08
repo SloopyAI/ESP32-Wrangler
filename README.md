@@ -137,7 +137,7 @@ The **LittleFS / SD Card** tab is a dual-pane file manager for transferring file
 The **Bundle Builder** tab lets you package a complete ESP32 release into a single portable `.zip` bundle containing
 compiled firmware, LittleFS assets, partition tables, project documentation notes and any other arbitrary files the user wants to save.
 
-### What You Do:
+### What you can do here:
 - **Browse Project:** Click **Browse Project** and select your PlatformIO project folder (the folder where
   `platformio.ini` lives).
 - **Add Project Media (Optional):** Drag and drop an image or video illustrating your specific project.
@@ -268,8 +268,8 @@ cable plugged in.
 ## 10. Security
 
 The **Security** tab is **hidden by default** and only appears if you set a master password in your ESP32 firmware
-code.
+code. See **`const char* master_password = "";`** in main.cpp
+
 
 ### What it does:
-- **Password Protection:** When a master password is enabled on the ESP32, ESP32 Wrangler requires you to enter the
-  matching password here before it will allow **LittleFS / SD Card browsing** or **firmware updating**.
+- **Password Protection:** When a master password is enabled on the ESP32, ESP32 Wrangler requires you to enter the matching password on the security tab before it will allow **LittleFS / SD Card browsing** or **firmware updating**.
